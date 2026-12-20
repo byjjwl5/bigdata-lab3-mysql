@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","Consolas",monospace;background:#f0f2f5;padding:20px;width:1000px}
+.card{background:#fff;border:1px solid #d9d9d9;border-radius:8px;overflow:hidden;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.head{background:linear-gradient(90deg,#1a73e8,#4285f4);color:#fff;padding:12px 18px;font-size:17px;font-weight:bold}
+.sub{background:#e8f0fe;padding:8px 18px;font-size:13px;color:#333;border-bottom:1px solid #d9d9d9}
+.code{background:#fafafa;padding:14px 18px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;color:#24292e}
+.term{background:#1e1e1e;color:#d4d4d4;padding:16px 18px;font-size:13px;line-height:1.7;white-space:pre-wrap}
+</style></head><body>
+<div class="card"><div class="head">pymysql 数据库存储 —— 四步骤核心代码</div>
+<div class="code"># ===== 步骤1: 建立数据库连接 =====
+conn = pymysql.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                       password=&quot;613613&quot;, database=&quot;spider&quot;,
+                       charset=&quot;utf8mb4&quot;, port=3306)
+
+# ===== 步骤2: 创建数据库spider与表info =====
+cur.execute(&quot;CREATE DATABASE IF NOT EXISTS spider DEFAULT CHARSET utf8mb4&quot;)
+cur.execute(&quot;USE spider&quot;)
+cur.execute(&quot;&quot;&quot;CREATE TABLE IF NOT EXISTS info (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    source VARCHAR(50) COMMENT &#x27;数据来源&#x27;,
+    title VARCHAR(200) COMMENT &#x27;标题/名称&#x27;,
+    detail VARCHAR(500) COMMENT &#x27;详情/评分/价格&#x27;,
+    extra TEXT COMMENT &#x27;其他信息&#x27;
+)&quot;&quot;&quot;)
+
+# ===== 步骤3: 新增数据 (豆瓣图书 + 安居客房源) =====
+cur.executemany(&quot;INSERT INTO info(source,title,detail,extra) VALUES(%s,%s,%s,%s)&quot;, rows)
+conn.commit()
+
+# ===== 步骤4: 查询验证并关闭连接 =====
+cur.execute(&quot;SELECT source, COUNT(*) FROM info GROUP BY source&quot;)
+conn.close()</div></div>
+<div class="card"><div class="head">运行结果 —— 数据库 spider.info 入库成功</div>
+<div class="term">数据库连接成功
+数据库 spider 与表 info 已就绪（已清空旧数据）
+已插入一条演示数据
+案例1：已入库 40 条豆瓣图书数据
+案例2：已入库 8 条安居客房源数据
+各来源入库统计：
+  demo: 1 条
+  douban: 40 条
+  anjuke: 8 条
+前5条记录：
+   (1, &#x27;demo&#x27;, &#x27;测试图书&#x27;, &#x27;Python连接MySQL&#x27;)
+   (2, &#x27;douban&#x27;, &#x27;三只忧伤的老虎&#x27;, &#x27;评分:9.6&#x27;)
+   (3, &#x27;douban&#x27;, &#x27;迷路员&#x27;, &#x27;评分:8.2&#x27;)
+   (4, &#x27;douban&#x27;, &#x27;家族往事&#x27;, &#x27;评分:8.8&#x27;)
+   (5, &#x27;douban&#x27;, &#x27;索拉里斯星&#x27;, &#x27;评分:&#x27;)
+数据库连接已关闭
+</div></div>
+</body></html>
